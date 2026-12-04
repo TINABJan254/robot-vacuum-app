@@ -124,6 +124,9 @@
     <string name="title_cleaning_history">Nhật ký làm sạch</string>
     <string name="history_times_label">Lần</string>
     <string name="history_time_label">Thời gian</string>
+    <string name="history_loading">Đang tải lịch sử…</string>
+    <string name="history_loading_more">Đang tải thêm lịch sử…</string>
+    <string name="history_empty">Chưa có lịch sử làm việc</string>
 
     <!-- Notification Screen Strings -->
     <string name="title_notification">Thông báo</string>
