@@ -8,7 +8,6 @@ import java.util.List;
 public final class MainUiState {
     public final List<RobotDevice> robots;
     public final String selectedRobotId;
-    public final int selectedTab;
     public final boolean requiresLogin;
     public final boolean isLoadingRobots;
     public final boolean robotsLoaded;
@@ -26,7 +25,6 @@ public final class MainUiState {
     private MainUiState(Builder b) {
         robots = Collections.unmodifiableList(new ArrayList<>(b.robots));
         selectedRobotId = b.selectedRobotId;
-        selectedTab = b.selectedTab;
         requiresLogin = b.requiresLogin;
         isLoadingRobots = b.isLoadingRobots;
         robotsLoaded = b.robotsLoaded;
@@ -48,7 +46,6 @@ public final class MainUiState {
     static final class Builder {
         List<RobotDevice> robots = Collections.emptyList();
         String selectedRobotId;
-        int selectedTab = 0;
         boolean requiresLogin;
         boolean isLoadingRobots;
         boolean robotsLoaded;
@@ -68,7 +65,6 @@ public final class MainUiState {
         Builder(MainUiState s) {
             robots = s.robots;
             selectedRobotId = s.selectedRobotId;
-            selectedTab = s.selectedTab;
             requiresLogin = s.requiresLogin;
             isLoadingRobots = s.isLoadingRobots;
             robotsLoaded = s.robotsLoaded;

@@ -122,8 +122,10 @@
 
     <!-- Cleaning History Strings -->
     <string name="title_cleaning_history">Nhật ký làm sạch</string>
-    <string name="history_times_label">Lần</string>
-    <string name="history_time_label">Thời gian</string>
+    <string name="history_times_label">Lượt hoàn thành</string>
+    <string name="history_time_label">Tổng thời gian</string>
+    <string name="history_duration_format">%1$d giờ %2$d phút</string>
+    <string name="history_summary_loading">Đang tải thống kê…</string>
     <string name="history_loading">Đang tải lịch sử…</string>
     <string name="history_loading_more">Đang tải thêm lịch sử…</string>
     <string name="history_empty">Chưa có lịch sử làm việc</string>

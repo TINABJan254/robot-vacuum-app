@@ -72,12 +72,6 @@ public class MainViewModel extends ViewModel {
         });
     }
 
-    public void selectTab(int tab) {
-        MainUiState.Builder b = state.getValue().toBuilder();
-        b.selectedTab = tab;
-        state.setValue(b.build());
-    }
-
     public void openPairDialog() {
         if (state.getValue().requiresLogin || state.getValue().pairDialogOpen) return;
         MainUiState.Builder b = state.getValue().toBuilder();
