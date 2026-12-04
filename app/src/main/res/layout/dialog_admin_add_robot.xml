@@ -29,11 +29,13 @@
         android:id="@+id/edt_robot_name"
         style="@style/Widget.Robot.InputText"
         android:layout_width="match_parent"
+        android:background="@drawable/bg_input_field"
         android:layout_height="48dp"
         android:layout_marginTop="6dp"
         android:hint="Nhập tên robot"
         android:imeOptions="actionNext"
         android:inputType="textCapSentences"
+        android:paddingHorizontal="14dp"
         android:textSize="14sp" />
 
     <TextView
@@ -50,10 +52,12 @@
         android:id="@+id/edt_pair_code"
         style="@style/Widget.Robot.InputText"
         android:layout_width="match_parent"
+        android:background="@drawable/bg_input_field"
         android:layout_height="48dp"
         android:layout_marginTop="6dp"
         android:hint="Nhập mã ghép nối"
         android:imeOptions="actionDone"
+        android:paddingHorizontal="14dp"
         android:inputType="textVisiblePassword|textNoSuggestions"
         android:textSize="14sp" />
 

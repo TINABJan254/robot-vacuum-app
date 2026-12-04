@@ -7,8 +7,10 @@ import com.ht.robotvacuumapp.api.dto.RobotTelemetryResponse;
 import com.ht.robotvacuumapp.api.dto.RobotCommandRequest;
 import com.ht.robotvacuumapp.api.dto.RobotCommandResponse;
 import com.ht.robotvacuumapp.api.dto.UpdateRobotNameRequest;
+import com.ht.robotvacuumapp.api.dto.RobotRequest;
 import retrofit2.Call;
 import retrofit2.http.Body;
+import retrofit2.http.DELETE;
 import retrofit2.http.GET;
 import retrofit2.http.Header;
 import retrofit2.http.POST;
@@ -17,6 +19,16 @@ import retrofit2.http.Path;
 import retrofit2.http.Query;
 
 public interface RobotApiService {
+    @POST("api/v1/robots")
+    Call<RobotResponse> createRobot(@Header("Authorization") String authorization, @Body RobotRequest request);
+
+    @PUT("api/v1/robots/{id}")
+    Call<RobotResponse> updateAdminRobot(@Header("Authorization") String authorization,
+                                        @Path("id") long id, @Body RobotRequest request);
+
+    @DELETE("api/v1/robots/{id}")
+    Call<Void> deleteRobot(@Header("Authorization") String authorization, @Path("id") long id);
+
     @GET("api/v1/robots/{id}")
     Call<RobotResponse> getRobot(@Header("Authorization") String authorization, @Path("id") long id);
 

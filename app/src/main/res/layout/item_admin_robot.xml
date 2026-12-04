@@ -10,7 +10,6 @@
     android:paddingHorizontal="14dp"
     android:paddingVertical="12dp">
 
-    <!-- Row 1: robotId + name + Edit/Delete buttons -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -45,8 +44,8 @@
 
         <ImageView
             android:id="@+id/btn_edit_robot"
-            android:layout_width="32dp"
-            android:layout_height="32dp"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
             android:layout_marginEnd="6dp"
             android:background="@drawable/bg_badge_status_normal"
             android:clickable="true"
@@ -54,13 +53,13 @@
             android:contentDescription="Sửa robot"
             android:focusable="true"
             android:foreground="?attr/selectableItemBackground"
-            android:padding="7dp"
+            android:padding="15dp"
             android:src="@drawable/ic_edit" />
 
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/btn_delete_robot"
-            android:layout_width="32dp"
-            android:layout_height="32dp"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
             android:clickable="true"
             android:contentDescription="Xóa robot"
             android:focusable="true"
@@ -73,7 +72,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:contentDescription="@null"
-                android:padding="7dp"
+                android:padding="15dp"
                 android:src="@drawable/ic_delete" />
         </com.google.android.material.card.MaterialCardView>
     </LinearLayout>
