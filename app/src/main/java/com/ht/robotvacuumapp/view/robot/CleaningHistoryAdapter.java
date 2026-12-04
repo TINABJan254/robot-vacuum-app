@@ -6,24 +6,25 @@ import android.view.ViewGroup;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.recyclerview.widget.DiffUtil;
+import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.ht.robotvacuumapp.R;
 
-import java.util.List;
+public class CleaningHistoryAdapter extends ListAdapter<CleaningHistoryItem, CleaningHistoryAdapter.HistoryViewHolder> {
 
-public class CleaningHistoryAdapter extends RecyclerView.Adapter<CleaningHistoryAdapter.HistoryViewHolder> {
-
-    public interface OnItemClickListener {
-        void onItemClick(CleaningHistoryItem item);
-    }
-
-    private final List<CleaningHistoryItem> items;
-    private final OnItemClickListener listener;
-
-    public CleaningHistoryAdapter(List<CleaningHistoryItem> items, OnItemClickListener listener) {
-        this.items = items;
-        this.listener = listener;
+    public CleaningHistoryAdapter() {
+        super(new DiffUtil.ItemCallback<CleaningHistoryItem>() {
+            @Override public boolean areItemsTheSame(@NonNull CleaningHistoryItem oldItem, @NonNull CleaningHistoryItem newItem) {
+                return oldItem.getId() == newItem.getId();
+            }
+            @Override public boolean areContentsTheSame(@NonNull CleaningHistoryItem oldItem, @NonNull CleaningHistoryItem newItem) {
+                return oldItem.getDateTime().equals(newItem.getDateTime())
+                        && oldItem.getFormattedDetails().equals(newItem.getFormattedDetails());
+            }
+        });
+        setStateRestorationPolicy(StateRestorationPolicy.PREVENT_WHEN_EMPTY);
     }
 
     @NonNull
@@ -36,26 +37,12 @@ public class CleaningHistoryAdapter extends RecyclerView.Adapter<CleaningHistory
 
     @Override
     public void onBindViewHolder(@NonNull HistoryViewHolder holder, int position) {
-        CleaningHistoryItem item = items.get(position);
+        CleaningHistoryItem item = getItem(position);
         holder.tvDateTime.setText(item.getDateTime());
         holder.tvDetails.setText(item.getFormattedDetails());
 
-        if (item.getStatus() == CleaningHistoryItem.Status.CUSTOM_OR_WARNING) {
-            holder.viewDot.setBackgroundResource(R.drawable.bg_dot_history_orange);
-        } else {
-            holder.viewDot.setBackgroundResource(R.drawable.bg_dot_history_green);
-        }
-
-        holder.itemView.setOnClickListener(v -> {
-            if (listener != null) {
-                listener.onItemClick(item);
-            }
-        });
-    }
-
-    @Override
-    public int getItemCount() {
-        return items != null ? items.size() : 0;
+        holder.viewDot.setBackgroundResource(item.isCompleted()
+                ? R.drawable.bg_dot_history_green : R.drawable.bg_dot_history_orange);
     }
 
     static class HistoryViewHolder extends RecyclerView.ViewHolder {
