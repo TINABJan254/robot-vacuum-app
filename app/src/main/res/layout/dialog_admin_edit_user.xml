@@ -84,7 +84,7 @@
         android:layout_marginTop="6dp"
         android:background="@drawable/bg_input_field"
         android:hint="Nhập tên đăng nhập"
-        android:imeOptions="actionNext"
+        android:imeOptions="actionDone"
         android:inputType="text|textNoSuggestions"
         android:paddingHorizontal="14dp"
         android:textSize="14sp" />
@@ -93,22 +93,28 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="14dp"
-        android:labelFor="@+id/spinner_user_role"
+        android:labelFor="@+id/edt_user_role"
         android:text="Vai trò"
         android:textColor="@color/text_primary"
         android:textSize="12sp"
         android:textStyle="bold" />
 
-    <Spinner
-        android:id="@+id/spinner_user_role"
+    <EditText
+        android:id="@+id/edt_user_role"
+        style="@style/Widget.Robot.InputText"
         android:layout_width="match_parent"
         android:layout_height="48dp"
         android:layout_marginTop="6dp"
-        android:background="@drawable/bg_input_field"
-        android:entries="@array/admin_user_roles"
-        android:paddingStart="14dp"
-        android:paddingEnd="14dp"
-        android:spinnerMode="dropdown" />
+        android:background="@drawable/bg_badge_status_normal"
+        android:clickable="false"
+        android:enabled="false"
+        android:focusable="false"
+        android:inputType="none"
+        android:longClickable="false"
+        android:paddingHorizontal="14dp"
+        android:textColor="@color/text_secondary"
+        android:textSize="14sp"
+        tools:text="USER" />
 
     <TextView
         android:id="@+id/tv_form_error"

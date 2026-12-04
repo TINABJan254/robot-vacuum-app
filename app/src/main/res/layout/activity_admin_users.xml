@@ -57,46 +57,40 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/divider_top_bar">
 
-        <TextView
-            android:id="@+id/btn_add_user"
-            android:layout_width="wrap_content"
-            android:layout_height="48dp"
-            android:layout_gravity="end"
-            android:background="@drawable/bg_segmented_container"
-            android:clickable="true"
-            android:clipToOutline="true"
-            android:drawableStart="@drawable/ic_plus"
-            android:drawablePadding="6dp"
-            android:focusable="true"
-            android:foreground="?attr/selectableItemBackground"
-            android:gravity="center"
-            android:paddingStart="16dp"
-            android:paddingEnd="16dp"
-            android:text="Thêm mới"
-            android:textColor="@color/text_primary"
-            android:textSize="13sp"
-            android:textStyle="bold" />
-
         <LinearLayout
-            style="@style/Widget.Robot.InputContainer"
             android:layout_width="match_parent"
-            android:layout_marginTop="12dp">
+            android:layout_height="wrap_content"
+            android:gravity="end|center_vertical"
+            android:orientation="horizontal">
 
-            <ImageView
-                style="@style/Widget.Robot.InputIcon"
-                android:contentDescription="@null"
-                android:src="@drawable/ic_search" />
+            <TextView
+                android:id="@+id/btn_refresh_admin_users"
+                style="@style/Widget.Robot.ChipAction"
+                android:layout_width="wrap_content"
+                android:layout_height="48dp"
+                android:layout_marginEnd="12dp"
+                android:gravity="center"
+                android:text="Làm mới" />
 
-            <EditText
-                android:id="@+id/edt_search_user"
-                style="@style/Widget.Robot.InputText"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_marginStart="10dp"
-                android:layout_weight="1"
-                android:hint="Tìm theo ID, tên"
-                android:imeOptions="actionSearch"
-                android:inputType="text" />
+            <TextView
+                android:id="@+id/btn_add_user"
+                android:layout_width="wrap_content"
+                android:layout_height="48dp"
+                android:layout_gravity="end"
+                android:background="@drawable/bg_segmented_container"
+                android:clickable="true"
+                android:clipToOutline="true"
+                android:drawableStart="@drawable/ic_plus"
+                android:drawablePadding="6dp"
+                android:focusable="true"
+                android:foreground="?attr/selectableItemBackground"
+                android:gravity="center"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:text="Thêm mới"
+                android:textColor="@color/text_primary"
+                android:textSize="13sp"
+                android:textStyle="bold" />
         </LinearLayout>
 
         <TextView
@@ -108,6 +102,35 @@
             android:textColor="@color/text_secondary"
             android:textSize="12sp"
             android:textStyle="bold" />
+
+        <ProgressBar
+            android:id="@+id/progress_admin_users"
+            style="?android:attr/progressBarStyleSmall"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/tv_admin_users_feedback"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:accessibilityLiveRegion="polite"
+            android:gravity="center"
+            android:paddingVertical="8dp"
+            android:textColor="@color/text_secondary"
+            android:textSize="14sp"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/btn_retry_admin_users"
+            style="@style/Widget.Robot.ChipAction"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:layout_gravity="center_horizontal"
+            android:gravity="center"
+            android:text="Thử lại"
+            android:visibility="gone" />
     </LinearLayout>
 
     <androidx.recyclerview.widget.RecyclerView
@@ -118,10 +141,22 @@
         android:paddingStart="16dp"
         android:paddingEnd="16dp"
         android:paddingBottom="16dp"
-        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintBottom_toTopOf="@id/btn_more_admin_users"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/layout_controls"
         tools:listitem="@layout/item_admin_user" />
+
+    <TextView
+        android:id="@+id/btn_more_admin_users"
+        style="@style/Widget.Robot.ChipAction"
+        android:layout_width="wrap_content"
+        android:layout_height="48dp"
+        android:gravity="center"
+        android:text="Tải thêm"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>
