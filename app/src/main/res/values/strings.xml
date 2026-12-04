@@ -151,6 +151,7 @@
     <string-array name="schedule_day_names">
         <item>T2</item><item>T3</item><item>T4</item><item>T5</item><item>T6</item><item>T7</item><item>CN</item>
     </string-array>
+    <string name="tab_management">Quản lý</string>
     <string-array name="admin_user_roles">
         <item>USER</item>
         <item>ADMIN</item>

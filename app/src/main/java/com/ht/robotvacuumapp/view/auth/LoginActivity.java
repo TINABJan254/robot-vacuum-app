@@ -30,7 +30,9 @@ import androidx.annotation.NonNull;
 import androidx.lifecycle.ViewModel;
 import androidx.lifecycle.ViewModelProvider;
 import com.ht.robotvacuumapp.R;
+import com.ht.robotvacuumapp.model.local.TokenManager;
 import com.ht.robotvacuumapp.model.repository.AuthRepository;
+import com.ht.robotvacuumapp.view.admin.AdminManagementActivity;
 import com.ht.robotvacuumapp.view.home.MainActivity;
 import com.ht.robotvacuumapp.viewmodel.auth.LoginUiState;
 import com.ht.robotvacuumapp.viewmodel.auth.LoginViewModel;
@@ -199,7 +201,10 @@ public class LoginActivity extends AppCompatActivity {
         if (state.loginSucceeded) {
             viewModel.acknowledgeFeedback();
             Toast.makeText(this, "Đăng nhập thành công! Chào " + state.displayName, Toast.LENGTH_SHORT).show();
-            startActivity(new Intent(this, MainActivity.class));
+            Class<?> destination = "ADMIN".equals(TokenManager.getInstance(this).getUserRole())
+                    ? AdminManagementActivity.class : MainActivity.class;
+            startActivity(new Intent(this, destination)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
             finish();
         } else if (state.message != null) {
             viewModel.acknowledgeFeedback();

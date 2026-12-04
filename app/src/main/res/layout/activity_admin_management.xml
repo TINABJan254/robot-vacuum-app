@@ -6,7 +6,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/white"
-    tools:context=".view.admin.AdminManagementActivity">
+    tools:context=".view.admin.AdminManagementFragment">
 
     <!-- Thanh tiêu đề -->
     <FrameLayout
@@ -18,15 +18,6 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent">
-
-        <ImageView
-            android:id="@+id/btn_back"
-            style="@style/Widget.Robot.TopBarIcon"
-            android:layout_width="@dimen/top_bar_icon_size"
-            android:layout_height="@dimen/top_bar_icon_size"
-            android:layout_gravity="start|center_vertical"
-            android:contentDescription="Quay lại"
-            android:src="@drawable/ic_arrow_back" />
 
         <TextView
             android:id="@+id/tv_title"
