@@ -160,7 +160,7 @@ public class RobotRepository {
         if (current != generation.get()) return;
         String header = requireAuthorization(callback);
         if (header == null) return;
-        enqueue(services.get().getRobots(header, page, 100, "id,asc"), current, Operation.READ, callback, response -> {
+        enqueue(services.get().getRobots(header, page, 100, "id,asc", null), current, Operation.READ, callback, response -> {
             if (!validPage(response, page)) {
                 invalidResponse(callback);
                 return;

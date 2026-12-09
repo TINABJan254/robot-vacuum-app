@@ -20,6 +20,7 @@ import androidx.fragment.app.FragmentTransaction;
 import androidx.lifecycle.Lifecycle;
 import com.ht.robotvacuumapp.R;
 import com.ht.robotvacuumapp.model.local.TokenManager;
+import com.ht.robotvacuumapp.view.admin.AdminManagementActivity;
 import com.ht.robotvacuumapp.view.auth.LoginActivity;
 import com.ht.robotvacuumapp.view.profile.ProfileFragment;
 
@@ -40,10 +41,7 @@ public class MainActivity extends AppCompatActivity {
 
     @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        if (!TokenManager.getInstance(this).isLoggedIn()) {
-            openLogin(null);
-            return;
-        }
+        if (routeSession()) return;
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_main);
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main_root), (v, insets) -> {
@@ -53,10 +51,39 @@ public class MainActivity extends AppCompatActivity {
         });
         tabRobot = findViewById(R.id.tab_robot);
         tabMine = findViewById(R.id.tab_mine);
+        if (isAdminHome()) {
+            ((ImageView) findViewById(R.id.img_tab_robot)).setImageResource(R.drawable.ic_nav_cube);
+            ((TextView) findViewById(R.id.tv_tab_robot)).setText(R.string.tab_management);
+        }
         tabRobot.setOnClickListener(v -> showTab(0));
         tabMine.setOnClickListener(v -> showTab(1));
         getOnBackPressedDispatcher().addCallback(this, backToRobots);
         showTab(savedInstanceState == null ? 0 : savedInstanceState.getInt(SELECTED_TAB, 0));
+    }
+
+    protected boolean isAdminHome() { return false; }
+
+    protected Fragment createHomeFragment() { return new RobotListFragment(); }
+
+    private boolean routeSession() {
+        TokenManager tokens = TokenManager.getInstance(this);
+        if (!tokens.isLoggedIn()) {
+            openLogin(null);
+            return true;
+        }
+        boolean admin = "ADMIN".equals(tokens.getUserRole());
+        if (admin != isAdminHome()) {
+            startActivity(new Intent(this, admin ? AdminManagementActivity.class : MainActivity.class)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
+            finish();
+            return true;
+        }
+        return false;
+    }
+
+    @Override protected void onStart() {
+        super.onStart();
+        if (!isFinishing() && !navigatingToLogin) routeSession();
     }
 
     private void showTab(int tab) {
@@ -72,7 +99,7 @@ public class MainActivity extends AppCompatActivity {
         }
         // Add each tab once, then show/hide it to keep its data and scroll position.
         if (target == null) {
-            target = tab == 0 ? new RobotListFragment() : new ProfileFragment();
+            target = tab == 0 ? createHomeFragment() : new ProfileFragment();
             transaction.add(R.id.main_content, target, tab == 0 ? ROBOTS : PROFILE);
         } else {
             transaction.show(target);

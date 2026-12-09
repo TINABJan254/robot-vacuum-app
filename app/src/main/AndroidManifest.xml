@@ -51,6 +51,15 @@
         <activity
             android:name=".view.notification.NotificationActivity"
             android:exported="false" />
+        <activity
+            android:name=".view.admin.AdminManagementActivity"
+            android:exported="false" />
+        <activity
+            android:name=".view.admin.AdminRobotsActivity"
+            android:exported="false" />
+        <activity
+            android:name=".view.admin.AdminUsersActivity"
+            android:exported="false" />
     </application>
 
 </manifest>

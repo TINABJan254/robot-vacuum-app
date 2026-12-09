@@ -30,6 +30,12 @@
         <item name="android:windowBackground">@color/white</item>
     </style>
 
+    <style name="ThemeOverlay.Robot.AdminRecordMenu" parent="">
+        <item name="dropdownListPreferredItemHeight">44dp</item>
+        <item name="textAppearanceLargePopupMenu">?attr/textAppearanceBodyMedium</item>
+        <item name="textAppearanceSmallPopupMenu">?attr/textAppearanceBodyMedium</item>
+    </style>
+
     <!-- ===== Shared widget styles ===== -->
     <style name="Widget.Robot" parent=""/>
 
