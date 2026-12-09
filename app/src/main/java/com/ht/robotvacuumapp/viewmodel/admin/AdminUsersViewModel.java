@@ -11,6 +11,7 @@ import com.ht.robotvacuumapp.model.repository.AdminUserRepository;
 import com.ht.robotvacuumapp.model.repository.AuthRepository;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
@@ -38,16 +39,20 @@ public class AdminUsersViewModel extends ViewModel {
     }
 
     public void refresh() {
+        search(state.getValue().query);
+    }
+
+    public void search(String query) {
         if (!usable() || state.getValue().writing) {
             return;
         }
-        reload();
+        reload(query.trim());
     }
 
-    private void reload() {
+    private void reload(String query) {
         invalidateReads();
         nextPage = 0;
-        loadPage(0);
+        loadPage(0, query);
     }
 
     private void invalidateReads() {
@@ -59,24 +64,29 @@ public class AdminUsersViewModel extends ViewModel {
         AdminUsersUiState currentState = state.getValue();
         if (usable() && currentState.hasMore && !currentState.loading
                 && !currentState.writing) {
-            loadPage(nextPage);
+            loadPage(nextPage, currentState.query);
         }
     }
 
     public void retryList() {
         AdminUsersUiState currentState = state.getValue();
         if (usable() && !currentState.loading && !currentState.writing) {
-            loadPage(nextPage);
+            loadPage(nextPage, currentState.query);
         }
     }
 
-    private void loadPage(int page) {
+    private void loadPage(int page, String query) {
         long current = ++listOperation;
         AdminUsersUiState updatedState = new AdminUsersUiState(state.getValue());
+        if (!query.equals(updatedState.query)) {
+            updatedState.query = query;
+            updatedState.users = Collections.emptyList();
+            updatedState.hasMore = false;
+        }
         updatedState.loading = true;
         updatedState.listError = null;
         state.setValue(updatedState);
-        users.getUsers(page, new AdminUserRepository.Callback<UserPageResponse>() {
+        users.getUsers(page, query.isEmpty() ? null : query, new AdminUserRepository.Callback<UserPageResponse>() {
             @Override
             public void onSuccess(UserPageResponse result) {
                 if (!usable() || current != listOperation) {
@@ -212,7 +222,7 @@ public class AdminUsersViewModel extends ViewModel {
         updatedState.writing = false;
         updatedState.message = message;
         state.setValue(updatedState);
-        reload();
+        reload(updatedState.query);
     }
 
     private void writeFailed(int status, String message, Map<String, String> fields) {

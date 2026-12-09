@@ -1,10 +1,12 @@
 package com.ht.robotvacuumapp.view.admin;
 
+import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
 import androidx.annotation.NonNull;
+import androidx.appcompat.widget.PopupMenu;
 import androidx.recyclerview.widget.RecyclerView;
 import com.ht.robotvacuumapp.R;
 import com.ht.robotvacuumapp.api.dto.RobotResponse;
@@ -53,27 +55,48 @@ public class AdminRobotAdapter extends RecyclerView.Adapter<AdminRobotAdapter.Ho
     @Override
     public void onBindViewHolder(@NonNull Holder holder, int position) {
         RobotResponse robot = robots.get(position);
-        holder.id.setText("#" + robot.getId());
+        Long userId = robot.getUserId();
+        holder.recordId.setText("#" + robot.getId());
         holder.name.setText(robot.getName());
-        holder.code.setText(robot.getPairCode());
-        holder.owner.setText(robot.getUserId() == null ? "Chưa có chủ" : String.valueOf(robot.getUserId()));
-        holder.edit.setEnabled(enabled);
-        holder.delete.setEnabled(enabled);
-        holder.edit.setOnClickListener(v -> listener.onEdit(robot.getId()));
-        holder.delete.setOnClickListener(v -> listener.onDelete(robot.getId()));
+        holder.pairCode.setText(robot.getPairCode());
+        holder.ownerId.setText(userId == null ? "Chưa có chủ" : userId.toString());
+        holder.actions.setEnabled(enabled);
+        holder.actions.setOnClickListener(anchor -> {
+            PopupMenu menu = new PopupMenu(anchor.getContext(), anchor, Gravity.END);
+            menu.inflate(R.menu.admin_record_actions);
+            menu.setOnMenuItemClickListener(item -> {
+                if (!enabled || holder.getBindingAdapterPosition() == RecyclerView.NO_POSITION
+                        || holder.getItemId() != robot.getId()) {
+                    return false;
+                }
+                if (item.getItemId() == R.id.action_admin_edit) {
+                    listener.onEdit(robot.getId());
+                    return true;
+                }
+                if (item.getItemId() == R.id.action_admin_delete) {
+                    listener.onDelete(robot.getId());
+                    return true;
+                }
+                return false;
+            });
+            menu.show();
+        });
     }
 
     static final class Holder extends RecyclerView.ViewHolder {
-        final TextView id, name, code, owner;
-        final View edit, delete;
+        final TextView recordId;
+        final TextView name;
+        final TextView pairCode;
+        final TextView ownerId;
+        final View actions;
+
         Holder(View view) {
             super(view);
-            id = view.findViewById(R.id.tv_robot_id);
-            name = view.findViewById(R.id.tv_robot_name);
-            code = view.findViewById(R.id.tv_pair_code);
-            owner = view.findViewById(R.id.tv_user_id);
-            edit = view.findViewById(R.id.btn_edit_robot);
-            delete = view.findViewById(R.id.btn_delete_robot);
+            recordId = view.findViewById(R.id.tv_admin_record_id);
+            name = view.findViewById(R.id.tv_admin_record_name);
+            pairCode = view.findViewById(R.id.tv_admin_robot_pair_code);
+            ownerId = view.findViewById(R.id.tv_admin_robot_owner_id);
+            actions = view.findViewById(R.id.btn_admin_record_actions);
         }
     }
 }

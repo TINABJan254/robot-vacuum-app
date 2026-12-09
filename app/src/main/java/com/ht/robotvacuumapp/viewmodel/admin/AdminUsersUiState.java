@@ -6,6 +6,7 @@ import java.util.List;
 
 public final class AdminUsersUiState {
     public List<UserDto> users = Collections.emptyList();
+    public String query = "";
     public boolean loading;
     public boolean hasMore;
     public boolean writing;
@@ -22,6 +23,7 @@ public final class AdminUsersUiState {
 
     public AdminUsersUiState(AdminUsersUiState source) {
         users = source.users;
+        query = source.query;
         loading = source.loading;
         hasMore = source.hasMore;
         writing = source.writing;

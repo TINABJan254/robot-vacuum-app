@@ -5,7 +5,9 @@ import android.app.AlertDialog;
 import android.content.Intent;
 import android.text.Editable;
 import android.text.TextWatcher;
+import android.view.KeyEvent;
 import android.view.View;
+import android.view.inputmethod.EditorInfo;
 import android.widget.EditText;
 import android.widget.ScrollView;
 import android.widget.TextView;
@@ -16,6 +18,7 @@ import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import com.ht.robotvacuumapp.R;
 import com.ht.robotvacuumapp.model.local.TokenManager;
@@ -23,6 +26,7 @@ import androidx.lifecycle.ViewModel;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+import com.google.android.material.divider.MaterialDividerItemDecoration;
 import com.ht.robotvacuumapp.model.repository.AdminRobotRepository;
 import com.ht.robotvacuumapp.model.repository.AuthRepository;
 import com.ht.robotvacuumapp.view.auth.LoginActivity;
@@ -34,12 +38,12 @@ public class AdminRobotsActivity extends AppCompatActivity {
     private AdminRobotsViewModel viewModel;
     private AdminRobotAdapter adapter;
     private View add, refresh, retry, loadMore, progress, back;
+    private EditText searchInput;
     private TextView feedback;
     private AlertDialog dialog;
     private View dialogContent;
     private EditText name, code, owner;
     private Dialog dialogType = Dialog.NONE;
-    private boolean navigatingToLogin;
     private final OnBackPressedCallback blockBack = new OnBackPressedCallback(false) {
         @Override
         public void handleOnBackPressed() {
@@ -69,9 +73,14 @@ public class AdminRobotsActivity extends AppCompatActivity {
         loadMore = findViewById(R.id.btn_more_admin_robots);
         progress = findViewById(R.id.progress_admin_robots);
         feedback = findViewById(R.id.tv_admin_robots_feedback);
+        searchInput = findViewById(R.id.edt_search_robot);
         RecyclerView list = findViewById(R.id.rv_admin_robots);
         LinearLayoutManager manager = new LinearLayoutManager(this);
         list.setLayoutManager(manager);
+        MaterialDividerItemDecoration divider = new MaterialDividerItemDecoration(this, RecyclerView.VERTICAL);
+        divider.setDividerColor(getColor(R.color.divider_line));
+        divider.setLastItemDecorated(false);
+        list.addItemDecoration(divider);
         adapter = new AdminRobotAdapter(new AdminRobotAdapter.Listener() {
             @Override
             public void onEdit(long id) {
@@ -92,6 +101,20 @@ public class AdminRobotsActivity extends AppCompatActivity {
                         new AuthRepository(getApplicationContext())));
             }
         }).get(AdminRobotsViewModel.class);
+        searchInput.setText(viewModel.getUiState().getValue().query);
+        searchInput.setOnEditorActionListener((v, actionId, event) -> {
+            if (event != null && event.getKeyCode() == KeyEvent.KEYCODE_ENTER) {
+                if (event.getAction() != KeyEvent.ACTION_UP) {
+                    return true;
+                }
+            } else if (actionId != EditorInfo.IME_ACTION_SEARCH) {
+                return false;
+            }
+            viewModel.search(v.getText().toString());
+            WindowCompat.getInsetsController(getWindow(), v).hide(WindowInsetsCompat.Type.ime());
+            v.clearFocus();
+            return true;
+        });
         back.setOnClickListener(v -> finish());
         add.setOnClickListener(v -> viewModel.openCreate());
         refresh.setOnClickListener(v -> viewModel.refresh());
@@ -117,6 +140,7 @@ public class AdminRobotsActivity extends AppCompatActivity {
         }
         boolean actions = !s.writing && s.dialog == Dialog.NONE;
         adapter.submit(s.robots, actions);
+        searchInput.setEnabled(actions);
         add.setEnabled(actions);
         refresh.setEnabled(actions && !s.loading);
         back.setEnabled(!s.writing);
@@ -124,7 +148,15 @@ public class AdminRobotsActivity extends AppCompatActivity {
         progress.setVisibility(s.loading ? View.VISIBLE : View.GONE);
         boolean empty = s.robots.isEmpty() && !s.loading && s.listError == null;
         feedback.setVisibility(s.loading || s.listError != null || empty ? View.VISIBLE : View.GONE);
-        feedback.setText(s.listError != null ? s.listError : s.loading ? "Đang tải…" : "Chưa có robot");
+        if (s.listError != null) {
+            feedback.setText(s.listError);
+        } else if (s.loading) {
+            feedback.setText("Đang tải…");
+        } else if (!s.query.isEmpty()) {
+            feedback.setText("Không tìm thấy kết quả");
+        } else {
+            feedback.setText("Chưa có robot");
+        }
         retry.setVisibility(s.listError != null && !s.loading ? View.VISIBLE : View.GONE);
         retry.setEnabled(actions);
         loadMore.setVisibility(s.hasMore && s.listError == null ? View.VISIBLE : View.GONE);
@@ -150,9 +182,7 @@ public class AdminRobotsActivity extends AppCompatActivity {
         if (s.dialog == Dialog.DELETE) {
             showError(R.id.tv_confirm_error, s.formError);
             dialogContent.findViewById(R.id.btn_confirm_cancel).setEnabled(!s.writing);
-            TextView confirm = dialogContent.findViewById(R.id.btn_confirm_delete);
-            confirm.setEnabled(!s.writing);
-            confirm.setText(s.writing ? "Đang xóa…" : "Xóa");
+            dialogContent.findViewById(R.id.btn_confirm_delete).setEnabled(!s.writing);
         } else {
             name.setEnabled(!s.writing);
             code.setEnabled(!s.writing);
@@ -164,9 +194,7 @@ public class AdminRobotsActivity extends AppCompatActivity {
             }
             showError(R.id.tv_form_error, s.formError);
             dialogContent.findViewById(R.id.btn_dialog_cancel).setEnabled(!s.writing);
-            TextView save = dialogContent.findViewById(R.id.btn_dialog_save);
-            save.setEnabled(!s.writing);
-            save.setText(s.writing ? "Đang lưu…" : s.dialog == Dialog.CREATE ? "Thêm mới" : "Lưu");
+            dialogContent.findViewById(R.id.btn_dialog_save).setEnabled(!s.writing);
         }
     }
 
@@ -242,10 +270,9 @@ public class AdminRobotsActivity extends AppCompatActivity {
     }
 
     private void openLogin(String message) {
-        if (navigatingToLogin) {
+        if (isFinishing()) {
             return;
         }
-        navigatingToLogin = true;
         dismissDialog();
         if (message != null) {
             Toast.makeText(this, message, Toast.LENGTH_LONG).show();

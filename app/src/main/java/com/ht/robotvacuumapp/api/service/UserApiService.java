@@ -17,7 +17,8 @@ import retrofit2.http.Query;
 public interface UserApiService {
     @GET("api/v1/users")
     Call<UserPageResponse> getUsers(@Header("Authorization") String authorization,
-            @Query("page") int page, @Query("size") int size, @Query("sort") String sort);
+            @Query("page") int page, @Query("size") int size, @Query("sort") String sort,
+            @Query("q") String query);
 
     @POST("api/v1/users")
     Call<UserDto> createUser(@Header("Authorization") String authorization, @Body CreateUserRequest request);

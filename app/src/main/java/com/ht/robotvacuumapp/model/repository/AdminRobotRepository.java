@@ -36,10 +36,10 @@ public class AdminRobotRepository {
         this.tokenManager = tokenManager;
     }
 
-    public void getRobots(int page, Callback<RobotPageResponse> callback) {
+    public void getRobots(int page, String query, Callback<RobotPageResponse> callback) {
         String header = header(callback);
         if (header != null) {
-            enqueue(service.getRobots(header, page, PAGE_SIZE, "id,asc"), 200, true, false, callback,
+            enqueue(service.getRobots(header, page, PAGE_SIZE, "id,asc", query), 200, true, false, callback,
                     AdminRobotRepository::validPage);
         }
     }

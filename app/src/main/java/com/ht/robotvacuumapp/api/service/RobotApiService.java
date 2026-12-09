@@ -51,5 +51,6 @@ public interface RobotApiService {
 
     @GET("api/v1/robots")
     Call<RobotPageResponse> getRobots(@Header("Authorization") String authorization,
-                                     @Query("page") int page, @Query("size") int size, @Query("sort") String sort);
+                                     @Query("page") int page, @Query("size") int size, @Query("sort") String sort,
+                                     @Query("q") String query);
 }

@@ -1,10 +1,12 @@
 package com.ht.robotvacuumapp.view.admin;
 
+import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
 import androidx.annotation.NonNull;
+import androidx.appcompat.widget.PopupMenu;
 import androidx.recyclerview.widget.RecyclerView;
 import com.ht.robotvacuumapp.R;
 import com.ht.robotvacuumapp.api.dto.UserDto;
@@ -56,32 +58,48 @@ public class AdminUserAdapter extends RecyclerView.Adapter<AdminUserAdapter.Hold
     @Override
     public void onBindViewHolder(@NonNull Holder holder, int position) {
         UserDto user = users.get(position);
-        holder.id.setText("#" + user.getId());
+        holder.recordId.setText("#" + user.getId());
         holder.name.setText(user.getName());
         holder.username.setText(user.getUsername());
         holder.role.setText(user.getRole());
-        holder.edit.setEnabled(enabled);
-        holder.delete.setEnabled(enabled);
-        holder.edit.setOnClickListener(v -> listener.onEdit(user));
-        holder.delete.setOnClickListener(v -> listener.onDelete(user));
+        holder.actions.setEnabled(enabled);
+        holder.actions.setOnClickListener(anchor -> {
+            PopupMenu menu = new PopupMenu(anchor.getContext(), anchor, Gravity.END);
+            menu.inflate(R.menu.admin_record_actions);
+            menu.setOnMenuItemClickListener(item -> {
+                int currentPosition = holder.getBindingAdapterPosition();
+                if (!enabled || currentPosition == RecyclerView.NO_POSITION || holder.getItemId() != user.getId()) {
+                    return false;
+                }
+                UserDto current = users.get(currentPosition);
+                if (item.getItemId() == R.id.action_admin_edit) {
+                    listener.onEdit(current);
+                    return true;
+                }
+                if (item.getItemId() == R.id.action_admin_delete) {
+                    listener.onDelete(current);
+                    return true;
+                }
+                return false;
+            });
+            menu.show();
+        });
     }
 
     static final class Holder extends RecyclerView.ViewHolder {
-        final TextView id;
+        final TextView recordId;
         final TextView name;
         final TextView username;
         final TextView role;
-        final View edit;
-        final View delete;
+        final View actions;
 
         Holder(View view) {
             super(view);
-            id = view.findViewById(R.id.tv_user_id);
-            name = view.findViewById(R.id.tv_user_name);
-            username = view.findViewById(R.id.tv_username);
-            role = view.findViewById(R.id.tv_user_role);
-            edit = view.findViewById(R.id.btn_edit_user);
-            delete = view.findViewById(R.id.btn_delete_user);
+            recordId = view.findViewById(R.id.tv_admin_record_id);
+            name = view.findViewById(R.id.tv_admin_record_name);
+            username = view.findViewById(R.id.tv_admin_user_username);
+            role = view.findViewById(R.id.tv_admin_user_role);
+            actions = view.findViewById(R.id.btn_admin_record_actions);
         }
     }
 }

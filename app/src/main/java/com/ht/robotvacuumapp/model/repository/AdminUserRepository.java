@@ -43,10 +43,10 @@ public class AdminUserRepository {
         this.tokenManager = tokenManager;
     }
 
-    public void getUsers(int page, Callback<UserPageResponse> callback) {
+    public void getUsers(int page, String query, Callback<UserPageResponse> callback) {
         String header = header(callback);
         if (header != null) {
-            enqueue(service.getUsers(header, page, PAGE_SIZE, "id,asc"), true, false, callback);
+            enqueue(service.getUsers(header, page, PAGE_SIZE, "id,asc", query), true, false, callback);
         }
     }
 

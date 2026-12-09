@@ -13,6 +13,7 @@ public final class AdminRobotsUiState {
     }
 
     public List<RobotResponse> robots = Collections.emptyList();
+    public String query = "";
     public boolean loading;
     public boolean hasMore;
     public boolean writing;
@@ -34,6 +35,7 @@ public final class AdminRobotsUiState {
 
     public AdminRobotsUiState(AdminRobotsUiState source) {
         robots = source.robots;
+        query = source.query;
         loading = source.loading;
         hasMore = source.hasMore;
         writing = source.writing;

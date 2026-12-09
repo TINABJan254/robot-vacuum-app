@@ -33,17 +33,21 @@ public class AdminRobotsViewModel extends ViewModel {
     }
 
     public void refresh() {
+        search(state.getValue().query);
+    }
+
+    public void search(String query) {
         if (!usable() || state.getValue().writing || state.getValue().dialog != Dialog.NONE) {
             return;
         }
-        reload();
+        reload(query.trim());
     }
 
-    private void reload() {
+    private void reload(String query) {
         reloadAfterDialog = false;
         invalidateReads();
         nextPage = 0;
-        loadPage(0);
+        loadPage(0, query);
     }
 
     private void invalidateReads() {
@@ -54,24 +58,29 @@ public class AdminRobotsViewModel extends ViewModel {
     public void loadNextPage() {
         AdminRobotsUiState s = state.getValue();
         if (usable() && s.hasMore && !s.loading && !s.writing && s.dialog == Dialog.NONE) {
-            loadPage(nextPage);
+            loadPage(nextPage, s.query);
         }
     }
 
     public void retryList() {
         AdminRobotsUiState s = state.getValue();
         if (usable() && !s.loading && !s.writing && s.dialog == Dialog.NONE) {
-            loadPage(nextPage);
+            loadPage(nextPage, s.query);
         }
     }
 
-    private void loadPage(int page) {
+    private void loadPage(int page, String query) {
         long current = ++listOperation;
         AdminRobotsUiState b = new AdminRobotsUiState(state.getValue());
+        if (!query.equals(b.query)) {
+            b.query = query;
+            b.robots = Collections.emptyList();
+            b.hasMore = false;
+        }
         b.loading = true;
         b.listError = null;
         state.setValue(b);
-        robots.getRobots(page, new AdminRobotRepository.Callback<RobotPageResponse>() {
+        robots.getRobots(page, query.isEmpty() ? null : query, new AdminRobotRepository.Callback<RobotPageResponse>() {
             @Override
             public void onSuccess(RobotPageResponse result) {
                 if (!usable() || current != listOperation) {
@@ -184,7 +193,7 @@ public class AdminRobotsViewModel extends ViewModel {
         state.setValue(b);
         // A failed or timed-out write may have reached the backend. Reconcile when leaving the form.
         if (reloadAfterDialog) {
-            reload();
+            reload(b.query);
         }
     }
 
@@ -293,7 +302,7 @@ public class AdminRobotsViewModel extends ViewModel {
         resetDialog(next);
         next.message = message;
         state.setValue(next);
-        reload();
+        reload(next.query);
     }
 
     private void writeFailed(int status, String message, Map<String, String> fields) {
