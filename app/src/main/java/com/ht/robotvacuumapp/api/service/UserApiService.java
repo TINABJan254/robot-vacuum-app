@@ -1,5 +1,6 @@
 package com.ht.robotvacuumapp.api.service;
 
+import com.ht.robotvacuumapp.api.dto.AdminSummaryResponse;
 import com.ht.robotvacuumapp.api.dto.CreateUserRequest;
 import com.ht.robotvacuumapp.api.dto.UpdateUserRequest;
 import com.ht.robotvacuumapp.api.dto.UserDto;
@@ -15,6 +16,9 @@ import retrofit2.http.Path;
 import retrofit2.http.Query;
 
 public interface UserApiService {
+    @GET("api/v1/admin/summary")
+    Call<AdminSummaryResponse> getAdminSummary(@Header("Authorization") String authorization);
+
     @GET("api/v1/users")
     Call<UserPageResponse> getUsers(@Header("Authorization") String authorization,
             @Query("page") int page, @Query("size") int size, @Query("sort") String sort,
