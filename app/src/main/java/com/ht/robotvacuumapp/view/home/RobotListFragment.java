@@ -108,9 +108,7 @@ public class RobotListFragment extends Fragment implements RobotAdapter.OnRobotC
             RobotDevice robot = state.robotToOpen;
             controlLauncher.launch(new Intent(requireContext(), RobotControlActivity.class)
                     .putExtra(RobotControlActivity.EXTRA_ROBOT_ID, robot.getId())
-                    .putExtra(RobotControlActivity.EXTRA_ROBOT_NAME, robot.getName())
-                    .putExtra(RobotControlActivity.EXTRA_ROBOT_BATTERY, robot.getBatteryPercentage())
-                    .putExtra(RobotControlActivity.EXTRA_ROBOT_STATUS, robot.getStatus()));
+                    .putExtra(RobotControlActivity.EXTRA_ROBOT_NAME, robot.getName()));
         } else if (state.message != null) {
             viewModel.acknowledgeFeedback();
             Toast.makeText(requireContext(), state.message, Toast.LENGTH_SHORT).show();

@@ -34,12 +34,8 @@ public class RobotControlActivity extends AppCompatActivity {
     public static final String EXTRA_ROBOT_NAME = "extra_robot_name";
     public static final String EXTRA_ROBOT_ID = "extra_robot_id";
     public static final String EXTRA_ROBOT_UNPAIRED = "extra_robot_unpaired";
-    public static final String EXTRA_ROBOT_BATTERY = "extra_robot_battery";
-    public static final String EXTRA_ROBOT_STATUS = "extra_robot_status";
 
-    private ImageView btnBack;
     private TextView tvRobotTitle;
-    private ImageView btnSettings;
     private TextView tvBatteryPercent;
     private TextView tvStatus;
     private View statusUnderline;
@@ -96,17 +92,15 @@ public class RobotControlActivity extends AppCompatActivity {
             }
         }).get(RobotControlViewModel.class);
         setupTopBarActions();
-        setupModeToggle();
-        setupPlayPauseToggle();
+        btnToggleMode.setOnClickListener(v -> viewModel.toggleMode());
+        btnPlayPause.setOnClickListener(v -> viewModel.toggleWorking());
         setupDpadControls();
-        setupChargeAction();
+        btnCharge.setOnClickListener(v -> viewModel.returnToDock());
         viewModel.getUiState().observe(this, this::render);
     }
 
     private void initViews() {
-        btnBack = findViewById(R.id.btn_back);
         tvRobotTitle = findViewById(R.id.tv_robot_title);
-        btnSettings = findViewById(R.id.btn_settings);
         tvBatteryPercent = findViewById(R.id.tv_battery_percent);
         tvStatus = findViewById(R.id.tv_status);
         statusUnderline = findViewById(R.id.status_underline);
@@ -124,6 +118,8 @@ public class RobotControlActivity extends AppCompatActivity {
     }
 
     private void setupTopBarActions() {
+        ImageView btnBack = findViewById(R.id.btn_back);
+        ImageView btnSettings = findViewById(R.id.btn_settings);
         btnBack.setOnClickListener(v -> finish());
         btnSettings.setOnClickListener(v -> {
             Intent intent = new Intent(RobotControlActivity.this, RobotSettingsActivity.class);
@@ -132,14 +128,6 @@ public class RobotControlActivity extends AppCompatActivity {
             intent.putExtra(RobotSettingsActivity.EXTRA_ROBOT_NAME, state.robotName);
             settingsLauncher.launch(intent);
         });
-    }
-
-    private void setupModeToggle() {
-        btnToggleMode.setOnClickListener(v -> viewModel.toggleMode());
-    }
-
-    private void setupPlayPauseToggle() {
-        btnPlayPause.setOnClickListener(v -> viewModel.toggleWorking());
     }
 
     private void render(RobotControlUiState state) {
@@ -214,10 +202,6 @@ public class RobotControlActivity extends AppCompatActivity {
         btnDpadRight.setPressed(direction == RobotCommand.Direction.RIGHT);
     }
 
-    private void setupChargeAction() {
-        btnCharge.setOnClickListener(v -> viewModel.returnToDock());
-    }
-
     private void renderCommandControls(RobotControlUiState state) {
         boolean available = state.robotId != null && !state.requiresLogin && !state.robotUnpaired;
 
@@ -260,16 +244,14 @@ public class RobotControlActivity extends AppCompatActivity {
 
         String label;
         int color = R.color.text_secondary;
-        if (t == null) {
-            label = state.telemetryError != null ? state.telemetryError
-                    : getString(state.isLoading || !state.telemetryLoaded
-                    ? R.string.telemetry_loading : R.string.telemetry_no_data);
-        } else if (t.stale) {
-            // Backend pushes this when the robot stopped sending telemetry (> 30 s).
+        if (t != null && t.stale) {
             label = getString(R.string.telemetry_robot_offline);
             color = R.color.color_danger;
-        } else if (!state.live && state.telemetryError != null) {
-            label = state.telemetryError; // Reconnecting: last snapshot may be outdated.
+        } else if (state.telemetryError != null) {
+            label = state.telemetryError;
+        } else if (t == null) {
+            label = getString(state.isLoading || !state.telemetryLoaded
+                    ? R.string.telemetry_loading : R.string.telemetry_no_data);
         } else {
             label = getString(statusLabel(t.status));
             if (t.status == RobotTelemetry.Status.ERROR) {
@@ -280,8 +262,9 @@ public class RobotControlActivity extends AppCompatActivity {
         }
         tvStatus.setText(label);
         tvStatus.setContentDescription(label);
-        tvStatus.setTextColor(ContextCompat.getColor(this, color));
-        statusUnderline.setBackgroundColor(ContextCompat.getColor(this, color));
+        int statusColor = ContextCompat.getColor(this, color);
+        tvStatus.setTextColor(statusColor);
+        statusUnderline.setBackgroundColor(statusColor);
     }
 
     private int statusLabel(RobotTelemetry.Status status) {

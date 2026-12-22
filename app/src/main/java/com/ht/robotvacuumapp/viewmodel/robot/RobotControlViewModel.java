@@ -13,16 +13,7 @@ import com.ht.robotvacuumapp.api.dto.RobotCommandResponse;
 import com.ht.robotvacuumapp.model.entity.RobotTelemetry;
 import java.util.Map;
 
-/**
- * Robot control screen.
- * <ul>
- *   <li>Telemetry is pushed by the backend over WebSocket ({@link TelemetryStream}); no polling.</li>
- *   <li>D-pad is hold-to-move: while a direction is held, MOVE is re-sent every {@link #MOVE_REPEAT_MS};
- *   releasing sends STOP_MOVEMENT. The firmware stops by itself if MOVE is not repeated in time.</li>
- * </ul>
- */
 public class RobotControlViewModel extends ViewModel {
-    /** Re-send interval while a D-pad direction is held. Must stay well below the firmware timeout (800 ms). */
     public static final long MOVE_REPEAT_MS = 250;
 
     public interface Scheduler {
@@ -44,12 +35,10 @@ public class RobotControlViewModel extends ViewModel {
     private final MutableLiveData<RobotControlUiState> state;
     private boolean active;
     private boolean cleared;
-    private long commandOperation;
 
     // Hold-to-move state.
     private final Runnable repeatMove = this::moveTick;
     private RobotCommand.Direction holdDirection;
-    private RobotCommand.Direction lastSentDirection;
     private boolean moveInFlight;
     private boolean stopAfterMove;
     private boolean holdErrorShown;
@@ -62,31 +51,20 @@ public class RobotControlViewModel extends ViewModel {
             b.telemetryLoaded = true;
             b.isLoading = false;
             b.telemetryError = null;
-            b.live = true;
             state.setValue(b.build());
         }
 
-        @Override public void onConnectionLost(String message) {
+        @Override public void onError(String message) {
             if (!active || !canRead()) return;
             RobotControlUiState.Builder b = state.getValue().toBuilder();
             b.isLoading = false;
-            b.live = false;
-            b.telemetryError = message; // Last snapshot stays visible while reconnecting.
+            b.telemetryError = message;
             state.setValue(b.build());
         }
 
         @Override public void onUnauthorized() {
             if (cleared) return;
             expireSession("Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.");
-        }
-
-        @Override public void onRejected(int httpStatus, String message) {
-            if (!canRead()) return;
-            RobotControlUiState.Builder b = state.getValue().toBuilder();
-            b.isLoading = false;
-            b.live = false;
-            b.telemetryError = message;
-            state.setValue(b.build());
         }
     };
 
@@ -121,39 +99,24 @@ public class RobotControlViewModel extends ViewModel {
 
     public LiveData<RobotControlUiState> getUiState() { return state; }
 
-    // ------------------------------------------------------------------
-    //  Telemetry (WebSocket)
-    // ------------------------------------------------------------------
-
     public void startTelemetry() {
         if (active || !canRead()) return;
         active = true;
-        openStream();
+        RobotControlUiState.Builder b = state.getValue().toBuilder();
+        b.isLoading = true;
+        state.setValue(b.build());
+        telemetryStream.start(id, telemetryListener);
     }
 
     public void stopTelemetry() {
         active = false;
         telemetryStream.stop();
         RobotControlUiState s = state.getValue();
-        if (s.isLoading || s.live) {
+        if (s.isLoading) {
             RobotControlUiState.Builder b = s.toBuilder();
             b.isLoading = false;
-            b.live = false;
             state.setValue(b.build());
         }
-    }
-
-    /** Re-opens the stream after it was rejected (e.g. a transient 403/404 during re-pairing). */
-    public void retryTelemetry() {
-        if (!active || !canRead() || state.getValue().isLoading) return;
-        openStream();
-    }
-
-    private void openStream() {
-        RobotControlUiState.Builder b = state.getValue().toBuilder();
-        b.isLoading = true;
-        state.setValue(b.build());
-        telemetryStream.start(id, telemetryListener);
     }
 
     private boolean canRead() {
@@ -170,7 +133,6 @@ public class RobotControlViewModel extends ViewModel {
         RobotControlUiState.Builder b = state.getValue().toBuilder();
         b.telemetry = null;
         b.isLoading = false;
-        b.live = false;
         b.telemetryError = null;
         b.requiresLogin = true;
         clearCommandState(b);
@@ -199,31 +161,27 @@ public class RobotControlViewModel extends ViewModel {
 
     private void sendCommand(RobotCommand command) {
         if (!active || !canRead() || state.getValue().isSendingCommand) return;
-        long current = ++commandOperation;
         RobotControlUiState.Builder b = state.getValue().toBuilder();
         b.isSendingCommand = true;
-        b.pendingCommand = command;
         b.publishedCommand = null;
         b.message = null;
         state.setValue(b.build());
         commands.sendCommand(id, command, new RobotRepository.Callback<RobotCommandResponse>() {
             @Override public void onSuccess(RobotCommandResponse response) {
-                if (!isCurrentCommand(current)) return;
+                if (!canFinishCommand()) return;
                 RobotControlUiState.Builder next = state.getValue().toBuilder();
                 next.isSendingCommand = false;
-                next.pendingCommand = null;
                 next.publishedCommand = response.getAction();
                 state.setValue(next.build());
             }
             @Override public void onError(int status, String message, Map<String, String> fields) {
-                if (!isCurrentCommand(current)) return;
+                if (!canFinishCommand()) return;
                 if (status == 401) {
                     expireSession(message);
                     return;
                 }
                 RobotControlUiState.Builder next = state.getValue().toBuilder();
                 next.isSendingCommand = false;
-                next.pendingCommand = null;
                 next.publishedCommand = null;
                 next.message = message;
                 state.setValue(next.build());
@@ -231,9 +189,9 @@ public class RobotControlViewModel extends ViewModel {
         });
     }
 
-    private boolean isCurrentCommand(long current) {
+    private boolean canFinishCommand() {
         // A request survives onStop/recreation; a cleared, expired or unpaired screen does not.
-        return canRead() && current == commandOperation && state.getValue().isSendingCommand;
+        return canRead() && state.getValue().isSendingCommand;
     }
 
     // ------------------------------------------------------------------
@@ -286,9 +244,8 @@ public class RobotControlViewModel extends ViewModel {
 
     private void sendMove(RobotCommand.Direction direction) {
         moveInFlight = true;
-        lastSentDirection = direction;
         commands.sendCommand(id, RobotCommand.move(direction), new RobotRepository.Callback<RobotCommandResponse>() {
-            @Override public void onSuccess(RobotCommandResponse response) { moveFinished(); }
+            @Override public void onSuccess(RobotCommandResponse response) { moveFinished(direction); }
             @Override public void onError(int status, String message, Map<String, String> fields) {
                 moveInFlight = false;
                 if (cleared) return;
@@ -300,19 +257,19 @@ public class RobotControlViewModel extends ViewModel {
                     holdErrorShown = true; // One message per press, not one per repeat.
                     showMessage(message);
                 }
-                moveFinished();
+                moveFinished(direction);
             }
         });
     }
 
-    private void moveFinished() {
+    private void moveFinished(RobotCommand.Direction sentDirection) {
         moveInFlight = false;
-        if (cleared || !canRead()) return;
+        if (!canRead()) return;
         if (stopAfterMove) {
             // A MOVE answered after the release may have reached the robot after our STOP: stop again.
             stopAfterMove = false;
             sendStopMovement(false);
-        } else if (holdDirection != null && holdDirection != lastSentDirection) {
+        } else if (holdDirection != null && holdDirection != sentDirection) {
             sendMove(holdDirection); // Direction changed while the previous MOVE was in flight.
         }
     }
@@ -322,7 +279,7 @@ public class RobotControlViewModel extends ViewModel {
         if (moveInFlight) stopAfterMove = true;
         commands.sendCommand(id, RobotCommand.stopMovement(), new RobotRepository.Callback<RobotCommandResponse>() {
             @Override public void onSuccess(RobotCommandResponse response) {
-                if (!feedback || cleared || !canRead()) return;
+                if (!feedback || !canRead()) return;
                 RobotControlUiState.Builder b = state.getValue().toBuilder();
                 b.publishedCommand = RobotCommand.Action.STOP_MOVEMENT;
                 state.setValue(b.build());
@@ -350,7 +307,6 @@ public class RobotControlViewModel extends ViewModel {
     // ------------------------------------------------------------------
 
     private void cancelCommands() {
-        ++commandOperation;
         holdDirection = null;
         moveInFlight = false;
         stopAfterMove = false;
@@ -360,7 +316,6 @@ public class RobotControlViewModel extends ViewModel {
 
     private void clearCommandState(RobotControlUiState.Builder b) {
         b.isSendingCommand = false;
-        b.pendingCommand = null;
         b.publishedCommand = null;
     }
 
@@ -391,7 +346,6 @@ public class RobotControlViewModel extends ViewModel {
         b.robotUnpaired = true;
         b.nameUpdated = false;
         b.isLoading = false;
-        b.live = false;
         b.telemetry = null;
         b.telemetryError = null;
         b.message = null;

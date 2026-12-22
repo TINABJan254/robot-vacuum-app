@@ -11,14 +11,11 @@ public final class RobotControlUiState {
     public final boolean isLoading;
     public final boolean telemetryLoaded;
     public final String telemetryError;
-    /** True while live telemetry is being received over the WebSocket. */
-    public final boolean live;
     public final boolean requiresLogin;
     public final String message;
     public final boolean nameUpdated;
     public final boolean robotUnpaired;
     public final boolean isSendingCommand;
-    public final RobotCommand pendingCommand;
     public final RobotCommand.Action publishedCommand;
 
     private RobotControlUiState(Builder b) {
@@ -28,13 +25,11 @@ public final class RobotControlUiState {
         isLoading = b.isLoading;
         telemetryLoaded = b.telemetryLoaded;
         telemetryError = b.telemetryError;
-        live = b.live;
         requiresLogin = b.requiresLogin;
         message = b.message;
         nameUpdated = b.nameUpdated;
         robotUnpaired = b.robotUnpaired;
         isSendingCommand = b.isSendingCommand;
-        pendingCommand = b.pendingCommand;
         publishedCommand = b.publishedCommand;
     }
 
@@ -47,13 +42,11 @@ public final class RobotControlUiState {
         boolean isLoading;
         boolean telemetryLoaded;
         String telemetryError;
-        boolean live;
         boolean requiresLogin;
         String message;
         boolean nameUpdated;
         boolean robotUnpaired;
         boolean isSendingCommand;
-        RobotCommand pendingCommand;
         RobotCommand.Action publishedCommand;
 
         Builder() { }
@@ -64,13 +57,11 @@ public final class RobotControlUiState {
             isLoading = s.isLoading;
             telemetryLoaded = s.telemetryLoaded;
             telemetryError = s.telemetryError;
-            live = s.live;
             requiresLogin = s.requiresLogin;
             message = s.message;
             nameUpdated = s.nameUpdated;
             robotUnpaired = s.robotUnpaired;
             isSendingCommand = s.isSendingCommand;
-            pendingCommand = s.pendingCommand;
             publishedCommand = s.publishedCommand;
         }
         RobotControlUiState build() { return new RobotControlUiState(this); }
