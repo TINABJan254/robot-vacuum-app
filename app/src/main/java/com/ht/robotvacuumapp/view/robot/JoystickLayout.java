@@ -16,8 +16,8 @@ import com.ht.robotvacuumapp.model.entity.RobotCommand;
 public class JoystickLayout extends ConstraintLayout {
 
     public interface Listener {
-        void onDirectionChanged(@Nullable RobotCommand.Direction direction);
-        void onKnobTap();
+        void onDirectionChanged(@Nullable RobotCommand.Direction direction); //chuyen huong
+        void onKnobTap(); //nhan stop
     }
 
     private static final double HYSTERESIS_DEG = 12;

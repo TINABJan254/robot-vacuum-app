@@ -98,6 +98,7 @@ public class WebSocketTelemetryStream implements TelemetryStream {
     private void closed(int code) {
         socket = null;
         if (code == CLOSE_TOKEN_EXPIRED || code == CLOSE_ACCESS_CHANGED) {
+            // A 401 during the next handshake is handled by the shared Authenticator.
             main.postDelayed(reconnect, RECONNECT_DELAY_MS);
         } else {
             connectionLost();
@@ -152,7 +153,7 @@ public class WebSocketTelemetryStream implements TelemetryStream {
 
     private OkHttpClient client() {
         if (client == null) {
-            client = RetrofitClient.getHttpClient().newBuilder()
+            client = RetrofitClient.getHttpClient(context).newBuilder()
                     .readTimeout(0, TimeUnit.MILLISECONDS)
                     .pingInterval(PING_INTERVAL_SECONDS, TimeUnit.SECONDS)
                     .build();

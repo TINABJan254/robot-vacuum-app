@@ -31,7 +31,7 @@ public class TokenManager {
         return instance;
     }
 
-    public void saveSession(LoginResponse response) {
+    public synchronized void saveSession(LoginResponse response) {
         SharedPreferences.Editor editor = prefs.edit();
         if (response != null) {
             editor.putString(KEY_ACCESS_TOKEN, response.getAccessToken());
@@ -86,7 +86,7 @@ public class TokenManager {
         return prefs.getLong(KEY_USER_ID, -1);
     }
 
-    public void clearSession() {
+    public synchronized void clearSession() {
         prefs.edit().clear().apply();
     }
 }

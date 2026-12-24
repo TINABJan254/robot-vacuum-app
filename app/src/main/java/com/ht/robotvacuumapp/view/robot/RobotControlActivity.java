@@ -165,12 +165,10 @@ public class RobotControlActivity extends AppCompatActivity {
         }
     }
 
-    /** Accessibility (TalkBack double-tap) has no press/release: move briefly, then stop. */
     private static final long ACCESSIBILITY_MOVE_PULSE_MS = 600;
 
     private void setupDpadControls() {
-        // Real-time swipe: every direction change while dragging is sent immediately; the ViewModel
-        // keeps re-sending MOVE while held and sends STOP_MOVEMENT when the finger returns/lifts.
+
         joystick.setKnob(btnDpadCenter);
         joystick.setListener(new JoystickLayout.Listener() {
             @Override public void onDirectionChanged(RobotCommand.Direction direction) {
@@ -180,7 +178,7 @@ public class RobotControlActivity extends AppCompatActivity {
             }
             @Override public void onKnobTap() { viewModel.stopMovement(); }
         });
-        // Touch never reaches these children (the joystick intercepts it); clicks come only from accessibility.
+
         bindAccessibilityMove(btnDpadUp, RobotCommand.Direction.FORWARD);
         bindAccessibilityMove(btnDpadDown, RobotCommand.Direction.BACKWARD);
         bindAccessibilityMove(btnDpadLeft, RobotCommand.Direction.LEFT);

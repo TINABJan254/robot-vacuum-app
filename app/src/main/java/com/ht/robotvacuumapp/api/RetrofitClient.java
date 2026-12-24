@@ -15,10 +15,10 @@ public final class RetrofitClient {
 
     public static synchronized void resetInstance() {
         retrofit = null;
+        httpClient = null;
     }
 
-    /** One connection pool / dispatcher shared by REST (Retrofit) and the telemetry WebSocket. */
-    public static synchronized OkHttpClient getHttpClient() {
+    public static synchronized OkHttpClient getHttpClient(Context context) {
         if (httpClient == null) {
             HttpLoggingInterceptor logging = new HttpLoggingInterceptor();
             logging.setLevel(HttpLoggingInterceptor.Level.BASIC);
@@ -28,6 +28,7 @@ public final class RetrofitClient {
                     .readTimeout(15, TimeUnit.SECONDS)
                     .writeTimeout(15, TimeUnit.SECONDS)
                     .addInterceptor(logging)
+                    .authenticator(new TokenAuthenticator(context))
                     .build();
         }
         return httpClient;
@@ -37,7 +38,7 @@ public final class RetrofitClient {
         if (retrofit == null) {
             retrofit = new Retrofit.Builder()
                     .baseUrl(ApiConfig.getBaseUrl(context.getApplicationContext()))
-                    .client(getHttpClient())
+                    .client(getHttpClient(context))
                     .addConverterFactory(GsonConverterFactory.create())
                     .build();
         }

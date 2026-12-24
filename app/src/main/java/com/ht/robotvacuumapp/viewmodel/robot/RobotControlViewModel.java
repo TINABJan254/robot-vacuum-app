@@ -140,9 +140,6 @@ public class RobotControlViewModel extends ViewModel {
         state.setValue(b.build());
     }
 
-    // ------------------------------------------------------------------
-    //  One-shot commands (start/stop, mode, dock)
-    // ------------------------------------------------------------------
 
     public void toggleWorking() {
         RobotTelemetry t = state.getValue().telemetry;
@@ -190,15 +187,10 @@ public class RobotControlViewModel extends ViewModel {
     }
 
     private boolean canFinishCommand() {
-        // A request survives onStop/recreation; a cleared, expired or unpaired screen does not.
+
         return canRead() && state.getValue().isSendingCommand;
     }
 
-    // ------------------------------------------------------------------
-    //  D-pad: hold-to-move
-    // ------------------------------------------------------------------
-
-    /** Finger down on a direction (or slid to another one): move now and keep repeating. */
     public void startMove(RobotCommand.Direction direction) {
         if (direction == null || !canRead()) return;
         if (direction == holdDirection) return;
@@ -209,7 +201,6 @@ public class RobotControlViewModel extends ViewModel {
         moveTick();
     }
 
-    /** Finger up / cancelled / screen hidden: stop the wheels right away. No-op if nothing is held. */
     public void stopMove() {
         if (holdDirection == null) return;
         holdDirection = null;
@@ -217,12 +208,10 @@ public class RobotControlViewModel extends ViewModel {
         sendStopMovement(false);
     }
 
-    /** Finger lifted from one direction button; ignored if another direction has taken over (multi-touch). */
     public void stopMove(RobotCommand.Direction released) {
         if (released != null && released == holdDirection) stopMove();
     }
 
-    /** Center button: explicit stop, never blocked by other pending commands. */
     public void stopMovement() {
         holdDirection = null;
         scheduler.remove(repeatMove);
@@ -237,7 +226,7 @@ public class RobotControlViewModel extends ViewModel {
             holdDirection = null;
             return;
         }
-        // At most one MOVE in flight; a slow network skips ticks instead of queueing them.
+
         if (!moveInFlight) sendMove(holdDirection);
         scheduler.postDelayed(repeatMove, MOVE_REPEAT_MS);
     }
@@ -302,9 +291,6 @@ public class RobotControlViewModel extends ViewModel {
         state.setValue(b.build());
     }
 
-    // ------------------------------------------------------------------
-    //  Shared
-    // ------------------------------------------------------------------
 
     private void cancelCommands() {
         holdDirection = null;
